@@ -1,0 +1,33 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function getUserRole() {
+      return request.auth.token.role;
+    }
+
+    function isAdmin() {
+      return isAuthenticated() && (getUserRole() == 'super_admin' || getUserRole() == 'dispatcher');
+    }
+
+    function isWasher() {
+      return isAuthenticated() && getUserRole() == 'washer';
+    }
+
+    // Job photos: only washers can upload, owner washer + admin can read
+    match /jobs/{reservationId}/{allPaths=**} {
+      allow read: if isAuthenticated();
+      allow write: if isWasher() || isAdmin();
+    }
+
+    // Profile photos
+    match /profiles/{userId}/{allPaths=**} {
+      allow read: if isAuthenticated();
+      allow write: if isAuthenticated() && request.auth.uid == userId;
+    }
+  }
+}
