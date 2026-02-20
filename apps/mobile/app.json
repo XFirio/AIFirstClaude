@@ -1,0 +1,56 @@
+{
+  "expo": {
+    "name": "SCW — Car Wash a Domicilio",
+    "slug": "scw-mobile",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "splash": {
+      "image": "./assets/splash.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#1a56db"
+    },
+    "assetBundlePatterns": ["**/*"],
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "mx.speedycarwash.app",
+      "infoPlist": {
+        "NSLocationWhenInUseUsageDescription": "Necesitamos tu ubicación para mostrarte servicios disponibles cerca de ti.",
+        "NSLocationAlwaysUsageDescription": "Necesitamos tu ubicación para la navegación del lavador.",
+        "NSCameraUsageDescription": "Necesitamos acceso a tu cámara para tomar fotos del vehículo.",
+        "NSPhotoLibraryUsageDescription": "Necesitamos acceso a tus fotos para adjuntar imágenes."
+      }
+    },
+    "android": {
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#1a56db"
+      },
+      "package": "mx.speedycarwash.app",
+      "permissions": [
+        "ACCESS_FINE_LOCATION",
+        "ACCESS_COARSE_LOCATION",
+        "CAMERA",
+        "READ_EXTERNAL_STORAGE",
+        "WRITE_EXTERNAL_STORAGE"
+      ]
+    },
+    "plugins": [
+      ["expo-location", { "locationAlwaysAndWhenInUsePermission": "SCW necesita acceso a tu ubicación." }],
+      ["expo-image-picker", { "photosPermission": "SCW necesita acceso a tus fotos." }],
+      "@stripe/stripe-react-native"
+    ],
+    "extra": {
+      "eas": { "projectId": "your-eas-project-id" },
+      "firebaseApiKey": "",
+      "firebaseAuthDomain": "",
+      "firebaseProjectId": "",
+      "firebaseStorageBucket": "",
+      "firebaseMessagingSenderId": "",
+      "firebaseAppId": "",
+      "stripePublishableKey": "",
+      "googleMapsApiKey": ""
+    }
+  }
+}
