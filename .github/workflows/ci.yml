@@ -1,0 +1,65 @@
+name: CI — Lint · Typecheck · Tests
+
+on:
+  push:
+    branches: [main, 'claude/**', 'feature/**', 'fix/**']
+  pull_request:
+    branches: [main]
+
+jobs:
+  ci:
+    name: CI Pipeline
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout código
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 18
+        uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+          cache: 'npm'
+
+      - name: Instalar dependencias (root workspace)
+        run: npm install --legacy-peer-deps
+
+      # ─── shared package ──────────────────────────────────────────────────────
+      - name: [shared] Instalar dependencias
+        run: npm install --legacy-peer-deps
+        working-directory: packages/shared
+
+      - name: [shared] Typecheck
+        run: npx tsc --noEmit
+        working-directory: packages/shared
+
+      - name: [shared] Tests unitarios
+        run: npx jest --passWithNoTests --coverage
+        working-directory: packages/shared
+
+      # ─── functions ───────────────────────────────────────────────────────────
+      - name: [functions] Instalar dependencias
+        run: npm install --legacy-peer-deps
+        working-directory: apps/functions
+
+      - name: [functions] Typecheck
+        run: npx tsc --noEmit
+        working-directory: apps/functions
+
+      # ─── web-admin ───────────────────────────────────────────────────────────
+      - name: [web-admin] Instalar dependencias
+        run: npm install --legacy-peer-deps
+        working-directory: apps/web-admin
+
+      - name: [web-admin] Typecheck
+        run: npx tsc --noEmit
+        working-directory: apps/web-admin
+
+      # ─── Reporte de cobertura ─────────────────────────────────────────────────
+      - name: Upload coverage report
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: coverage-shared
+          path: packages/shared/coverage/
+          retention-days: 7
