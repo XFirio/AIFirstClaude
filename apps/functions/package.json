@@ -11,7 +11,7 @@
     "typecheck": "tsc --noEmit",
     "lint": "eslint src --ext .ts"
   },
-  "engines": { "node": "18" },
+  "engines": { "node": "22" },
   "main": "dist/index.js",
   "dependencies": {
     "firebase-admin": "^12.3.0",
