@@ -8,14 +8,14 @@
  *   FIRESTORE_EMULATOR_HOST=localhost:8080 FIREBASE_PROJECT_ID=demo-scw npx ts-node scripts/seed.ts
  */
 
-import * as admin from 'firebase-admin';
+import { initializeApp, getApps } from 'firebase-admin/app';
+import { getFirestore, FieldValue } from 'firebase-admin/firestore';
 
-if (!admin.apps.length) {
-  admin.initializeApp({ projectId: process.env['FIREBASE_PROJECT_ID'] ?? 'demo-scw' });
+if (!getApps().length) {
+  initializeApp({ projectId: process.env['FIREBASE_PROJECT_ID'] ?? 'demo-scw' });
 }
 
-const db = admin.firestore();
-const batch = () => db.batch();
+const db = getFirestore();
 
 const SERVICE_TYPES = [
   { id: 'scw-express', code: 'SCW_EXPRESS', name: 'SCW EXPRESS', description: 'Lavado exterior', includes: ['Lavado exterior'], active: true, sortOrder: 1 },
@@ -123,7 +123,7 @@ async function seed() {
   console.log('📦 Servicios...');
   let b = db.batch();
   for (const s of SERVICE_TYPES) {
-    b.set(db.collection('serviceTypes').doc(s.id), { ...s, createdAt: admin.firestore.FieldValue.serverTimestamp() });
+    b.set(db.collection('serviceTypes').doc(s.id), { ...s, createdAt: FieldValue.serverTimestamp() });
   }
   await b.commit();
   console.log(`   ✓ ${SERVICE_TYPES.length} servicios`);
@@ -143,7 +143,7 @@ async function seed() {
   for (const [svcId, sizeId, price] of PRICING) {
     b.set(db.collection('pricingMatrix').doc(`${svcId}_${sizeId}`), {
       serviceTypeId: svcId, sizeCategoryId: sizeId, priceMXN: price,
-      updatedAt: admin.firestore.FieldValue.serverTimestamp(), updatedByAdminId: 'seed',
+      updatedAt: FieldValue.serverTimestamp(), updatedByAdminId: 'seed',
     });
   }
   await b.commit();
@@ -155,7 +155,7 @@ async function seed() {
   for (const [svcId, sizeId, dur] of DURATIONS) {
     b.set(db.collection('durationMatrix').doc(`${svcId}_${sizeId}`), {
       serviceTypeId: svcId, sizeCategoryId: sizeId, durationMinutes: dur,
-      updatedAt: admin.firestore.FieldValue.serverTimestamp(), updatedByAdminId: 'seed',
+      updatedAt: FieldValue.serverTimestamp(), updatedByAdminId: 'seed',
     });
   }
   await b.commit();
@@ -192,7 +192,7 @@ async function seed() {
   console.log('⚙️  Configuración...');
   await db.collection('appConfig').doc('main').set({
     ...APP_CONFIG,
-    updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+    updatedAt: FieldValue.serverTimestamp(),
   });
   console.log('   ✓ Config guardada');
 
